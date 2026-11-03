@@ -1,0 +1,11 @@
+{
+  "name": "chroma-glass-study",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone chromatic tetrahedral optical-glass study",
+  "dependencies": {
+    "three": "0.185.0",
+    "three-gpu-pathtracer": "^0.0.24"
+  }
+}

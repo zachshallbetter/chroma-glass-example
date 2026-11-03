@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04050a" />
+    <title>Chromatic Glass Voxel</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #04050a; }
+      body { background: radial-gradient(ellipse at 50% 44%, #0b111c 0, #070910 37%, #04050a 74%); }
+      #surface { position: fixed; z-index: 0; inset: 0; background: radial-gradient(ellipse 34% 28% at calc(var(--contact-x, 50%) - 17%) calc(var(--contact-y, 86%) + 12%), rgb(7 135 213 / var(--cyan-spill, .42)), transparent 82%), radial-gradient(ellipse 32% 27% at calc(var(--contact-x, 50%) + 17%) calc(var(--contact-y, 86%) + 12%), rgb(255 100 29 / var(--amber-spill, .39)), transparent 80%), radial-gradient(ellipse 30% 23% at var(--contact-x, 50%) calc(var(--contact-y, 86%) + 14%), rgb(101 57 228 / var(--violet-spill, .09)), transparent 84%), linear-gradient(180deg, transparent var(--contact-y, 84%), #101725 calc(var(--contact-y, 84%) + 10%), #090c14 calc(var(--contact-y, 84%) + 20%), #05060a 100%); pointer-events: none; }
+      #cast-shadow { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      #gem { position: fixed; z-index: 2; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; filter: drop-shadow(0 0 18px #167fbd24) drop-shadow(0 0 42px #6527a522); }
+      #gem:active { cursor: grabbing; }
+      #studio-controls { position: fixed; z-index: 3; top: 24px; right: 28px; width: min(280px, calc(100vw - 32px)); color: #dce5f1; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #studio-controls summary { width: fit-content; margin-left: auto; padding: 10px 0 10px 14px; color: #aeb8c8; cursor: pointer; letter-spacing: .12em; text-transform: uppercase; list-style: none; }
+      #studio-controls summary::-webkit-details-marker { display: none; }
+      #studio-controls summary::before { content: "+"; margin-right: 10px; color: #55cbea; }
+      #studio-controls[open] summary::before { content: "−"; }
+      #studio-controls .controls { max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 10px 8px 12px 16px; border-left: 1px solid #344052; background: linear-gradient(90deg, #080c13ef, #080c13b8 72%, transparent); scrollbar-width: thin; scrollbar-color: #344052 transparent; }
+      #studio-controls h2 { margin: 0 0 13px; color: #70cde1; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+      #studio-controls label { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 12px 0; color: #aeb8c8; }
+      #studio-controls output { color: #f0a66b; }
+      #studio-controls input { grid-column: 1 / -1; width: 100%; height: 14px; margin: 0; accent-color: #48bfe0; }
+      #studio-controls input[type="checkbox"] { grid-column: 1 / -1; width: 16px; height: 16px; justify-self: start; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <div id="surface" aria-hidden="true"></div>
+    <canvas id="cast-shadow" aria-hidden="true"></canvas>
+    <canvas id="gem" aria-label="A three dimensional chromatic glass voxel. Drag to rotate and scroll to zoom."></canvas>
+    <details id="studio-controls">
+      <summary>Studio controls</summary>
+      <section class="controls" aria-label="Lighting and surface settings">
+        <h2>Cell motion</h2>
+        <label>Replace faces when rotated <output data-value="faceReplacement">On</output><input type="checkbox" data-setting="faceReplacement" aria-label="Replace logo faces with tetrahedron faces when rotated" /></label>
+        <label>Tetra spread <output data-value="explode">0.00</output><input type="range" min="0" max="0.75" step="0.01" data-setting="explode" aria-label="Tetrahedron spread" /></label>
+        <label>Cube morph <output data-value="morph">0.00</output><input type="range" min="0" max="1" step="0.01" data-setting="morph" aria-label="Cube to sphere morph" /></label>
+        <label>Hover <output data-value="hover">0.00</output><input type="range" min="0" max="0.15" step="0.005" data-setting="hover" aria-label="Vertical hover motion" /></label>
+        <h2>Light sources</h2>
+        <label>Cyan key <output data-value="cyan">1.60</output><input type="range" min="0" max="3" step="0.01" data-setting="cyan" aria-label="Cyan key light power" /></label>
+        <label>Amber key <output data-value="amber">1.55</output><input type="range" min="0" max="3" step="0.01" data-setting="amber" aria-label="Amber key light power" /></label>
+        <label>Violet fill <output data-value="violet">0.45</output><input type="range" min="0" max="3" step="0.01" data-setting="violet" aria-label="Violet fill light power" /></label>
+        <label>Environment fill <output data-value="environment">0.62</output><input type="range" min="0" max="3" step="0.01" data-setting="environment" aria-label="Environment reflection strength" /></label>
+        <h2>Surface response</h2>
+        <label>Facet light <output data-value="surface">1.00</output><input type="range" min="0" max="2" step="0.01" data-setting="surface" aria-label="Facet light response" /></label>
+        <label>Reflection <output data-value="reflection">0.42</output><input type="range" min="0" max="1" step="0.01" data-setting="reflection" aria-label="Glass reflection" /></label>
+        <label>Thickness <output data-value="thickness">0.82</output><input type="range" min="0" max="1" step="0.01" data-setting="thickness" aria-label="Glass thickness" /></label>
+        <label>Roughness <output data-value="roughness">0.06</output><input type="range" min="0.02" max="0.8" step="0.01" data-setting="roughness" aria-label="Glass roughness" /></label>
+        <label>Bevel reflections <output data-value="edge">0.58</output><input type="range" min="0" max="2" step="0.01" data-setting="edge" aria-label="Geometric bevel reflections" /></label>
+        <label>Cell separation <output data-value="separation">0.01</output><input type="range" min="0" max="0.08" step="0.001" data-setting="separation" aria-label="Tetrahedron seam separation" /></label>
+        <label>Cast shadow <output data-value="shadow">0.48</output><input type="range" min="0" max="1" step="0.01" data-setting="shadow" aria-label="Surface cast shadow strength" /></label>
+        <label>Floor reflection <output data-value="floorReflection">0.56</output><input type="range" min="0" max="0.8" step="0.01" data-setting="floorReflection" aria-label="Surface reflection strength" /></label>
+      </section>
+    </details>
+    <script type="module" src="./gem.js?v=glass-studio-56"></script>
+  </body>
+</html>
